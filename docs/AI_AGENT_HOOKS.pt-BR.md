@@ -18,6 +18,7 @@ ${pkgs.python3}/bin/python3 ~/.agents/hooks/dispatch.py --agent agy --hook <name
 | Hook | Evento | Funcao |
 | :--- | :--- | :--- |
 | `session-context` | `SessionStart` | Injeta branch, `git status` e trechos de `HANDOFF.md`/`PROGRESS.md` (max. 30 linhas). |
+| `budget-guard` | `PreInvocation` | Aplica teto diario estimado (`$10/dia`), anti-loop por turno (`25` chamadas) e lembretes de `/compact`. |
 | `safety-guard` | `PreToolUse` | Espelha a denylist do `opencode.nix`, bloqueia segredos hardcoded, exige confirmacao em push/deploy. Falha fechado. |
 | `token-guard` | `PreToolUse` | Bloqueia leitura de pastas de build/cache e lockfiles, comandos explosivos e compacta saidas verbosas de testes/diff. |
 | `engineering-guard` | `PreToolUse` | Bloqueia `./switch.sh` com arquivos untracked ou sem `tests/programs/test_<name>.py`; bloqueia emojis em Markdown. |
@@ -34,6 +35,9 @@ ${pkgs.python3}/bin/python3 ~/.agents/hooks/dispatch.py --agent agy --hook <name
 
 ## Valvulas de Escape
 
+- `AGENT_HOOKS_DAILY_BUDGET_USD=10`: ajusta o teto diario estimado em USD.
+- `AGENT_HOOKS_MAX_INVOCATIONS_PER_TURN=25`: ajusta o limite anti-loop por turno.
+- `AGENT_HOOKS_BUDGET_OVERRIDE=1`: libera bloqueios do budget-guard na sessao.
 - `AGENT_HOOKS_DISABLE_COMPACT=1`: desativa a compactacao de saida.
 - `AGENT_HOOKS_DISABLE_NOTIFY=1`: desativa notificacoes desktop.
 - `ALLOW_MD_EMOJI=1`: permite emojis em Markdown.

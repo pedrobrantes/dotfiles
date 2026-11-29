@@ -16,6 +16,8 @@ def test_antigravity_configs_generated(home_manager_build):
     mcp_data = json.loads(mcp_config.read_text())
 
     assert settings_data["security"]["auth"]["selectedType"] == "oauth-personal"
+    assert settings_data["gcp"]["project"] == "gen-lang-client-0451999214"
+    assert settings_data["gcp"]["location"] == "global"
     
     servers = mcp_data["mcpServers"]
     assert "github" in servers
@@ -51,6 +53,7 @@ def test_antigravity_hooks_generated(home_manager_build):
     hooks_data = json.loads(hooks_file.read_text())
     expected_hooks = {
         "session-context": "SessionStart",
+        "budget-guard": "PreInvocation",
         "safety-guard": "PreToolUse",
         "token-guard": "PreToolUse",
         "engineering-guard": "PreToolUse",

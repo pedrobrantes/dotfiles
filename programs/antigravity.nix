@@ -26,6 +26,11 @@ let
         (mkCommandHook "session-context" 3)
       ];
     };
+    "budget-guard" = {
+      PreInvocation = [
+        (mkCommandHook "budget-guard" 3)
+      ];
+    };
     "safety-guard" = {
       PreToolUse = [
         {
@@ -91,6 +96,10 @@ in
   home.file.".gemini/antigravity-cli/settings.json" = {
     force = true;
     text = builtins.toJSON {
+      gcp = {
+        project = "gen-lang-client-0451999214";
+        location = "global";
+      };
       security = {
         auth = {
           selectedType = "oauth-personal";

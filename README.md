@@ -7,6 +7,7 @@ The configuration is built with a **modular monolithic** approach. While the ent
 For details on how to add new configurations and run tests, please see the [**Development Guide (DEVELOPMENT.md)**](./DEVELOPMENT.md).
 
 AI coding agent lifecycle hooks (agy) are documented in [docs/AI_AGENT_HOOKS.md](./docs/AI_AGENT_HOOKS.md).
+Local vector code search (`cocoindex-code`) and persistent semantic memory (`qdrant-memory`) are documented in [docs/VECTOR_SEARCH_AND_MEMORY.md](./docs/VECTOR_SEARCH_AND_MEMORY.md).
 
 ## Setup on a New Machine
 

@@ -1,4 +1,5 @@
 import json
+from conftest import get_flake_target
 
 
 def test_mcp_config_generated(home_manager_build):
@@ -12,3 +13,9 @@ def test_mcp_config_generated(home_manager_build):
     assert "fetch" in servers
     assert "obsidian" in servers
     assert "github" in servers
+
+    if "android" not in get_flake_target():
+        assert "cocoindex-code" in servers
+        assert "qdrant-memory" in servers
+        assert "LD_LIBRARY_PATH" in servers["cocoindex-code"]["env"]
+        assert servers["qdrant-memory"]["env"]["COLLECTION_NAME"] == "agent_memory"

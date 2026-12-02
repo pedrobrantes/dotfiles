@@ -11,6 +11,8 @@ let
     "exa"
     "grep"
     "obsidian"
+    "cocoindex-code"
+    "qdrant-memory"
   ];
 
   toOpencodeServer = name: server:

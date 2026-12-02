@@ -20,6 +20,9 @@ def test_opencode_config(home_manager_build):
     assert "google" in data.get("provider", {})
     assert data["mcp"]["context7"]["enabled"] is True
     assert data["mcp"]["obsidian"]["enabled"] is True
+    if "cocoindex-code" in data["mcp"]:
+        assert data["mcp"]["cocoindex-code"]["enabled"] is True
+        assert data["mcp"]["qdrant-memory"]["enabled"] is True
     assert data["mcp"]["github"]["enabled"] is False
 
     perms = data.get("permissions", [])

@@ -37,6 +37,8 @@ def test_antigravity_configs_generated(home_manager_build):
     assert "supabase" in servers
     assert "figma" in servers
     assert "stripe" in servers
+    assert "cocoindex-code" in servers
+    assert "qdrant-memory" in servers
     assert "serverUrl" in servers["github"]
     
     # Check trustedWorkspaces

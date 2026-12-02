@@ -17,3 +17,7 @@ def test_git_config_content(home_manager_build):
     
     content = git_config.read_text()
     assert "PedroBrantes" in content, "User name not found in git config"
+
+    git_ignore = home_manager_build / "home-files/.config/git/ignore"
+    assert git_ignore.exists(), "Global git ignore file not generated"
+    assert ".cocoindex_code/" in git_ignore.read_text()

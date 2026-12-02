@@ -8,6 +8,10 @@
 
   programs.git = {
     enable = true;
+
+    ignores = [
+      ".cocoindex_code/"
+    ];
     
     settings = {
       user = {

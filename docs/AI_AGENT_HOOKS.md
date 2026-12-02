@@ -18,7 +18,7 @@ ${pkgs.python3}/bin/python3 ~/.agents/hooks/dispatch.py --agent agy --hook <name
 | Hook | Event | Purpose |
 | :--- | :--- | :--- |
 | `session-context` | `SessionStart` | Injects branch, `git status`, and `HANDOFF.md`/`PROGRESS.md` excerpts (max 30 lines). |
-| `budget-guard` | `PreInvocation` | Enforces daily estimated USD budget (`$10/day`), per-turn anti-loop (`25` calls), and `/compact` reminders. |
+| `budget-guard` | `PreInvocation` | Tracks estimated spend (`$5/day` warn), enforces per-turn anti-loop (`25` calls), and reminds `/compact` (hard budget stop opt-in via `AGENT_HOOKS_ENFORCE_BUDGET=1`). |
 | `safety-guard` | `PreToolUse` | Mirrors the `opencode.nix` denylist, blocks hardcoded secrets, forces confirmation on push/deploy. Fails closed. |
 | `token-guard` | `PreToolUse` | Blocks reads of build/cache dirs and lockfiles, explosive shell commands, and compacts verbose test/diff output. |
 | `engineering-guard` | `PreToolUse` | Blocks `./switch.sh` with untracked files or missing `tests/programs/test_<name>.py`; blocks emojis in Markdown. |
@@ -35,7 +35,8 @@ ${pkgs.python3}/bin/python3 ~/.agents/hooks/dispatch.py --agent agy --hook <name
 
 ## Escape Hatches
 
-- `AGENT_HOOKS_DAILY_BUDGET_USD=10`: adjust daily estimated USD cap.
+- `AGENT_HOOKS_DAILY_BUDGET_USD=5`: adjust daily estimated USD cap.
+- `AGENT_HOOKS_MAX_TRANSCRIPT_KB=450`: adjust max transcript size before requiring `/compact`.
 - `AGENT_HOOKS_MAX_INVOCATIONS_PER_TURN=25`: adjust anti-loop cap per turn.
 - `AGENT_HOOKS_BUDGET_OVERRIDE=1`: bypass budget-guard hard stops.
 - `AGENT_HOOKS_DISABLE_COMPACT=1`: disable output compaction.

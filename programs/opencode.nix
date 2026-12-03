@@ -2,6 +2,8 @@
 
 let
   ollamaEnabled = config.programs.custom-ollama.enable or false;
+  isAndroid = lib.hasInfix "android" config.custom.hostName;
+  llamaPort = config.programs.custom-llama-server.port or 8080;
 
   # Apenas os MCPs essenciais ficam ativos por padrão no opencode para economizar contexto.
   # Todos os outros continuam disponíveis via programs.mcp.servers, mas com enabled = false.
@@ -128,6 +130,33 @@ let
       };
     };
   };
+
+  llamaLocalProvider = lib.optionalAttrs (!isAndroid) {
+    llama-local = {
+      npm = "@ai-sdk/openai-compatible";
+      name = "llama.cpp Local (RTX 3060 Ti)";
+      options = {
+        baseURL = "http://127.0.0.1:${toString llamaPort}/v1";
+        apiKey = "local";
+      };
+      models = {
+        "local-coder" = {
+          name = "Local Coder MoE (16k ctx)";
+          limit = {
+            context = 16384;
+            output = 4096;
+          };
+        };
+        "local-fast" = {
+          name = "Local Fast 7B-8B (16k ctx)";
+          limit = {
+            context = 16384;
+            output = 4096;
+          };
+        };
+      };
+    };
+  };
 in
 {
   programs.opencode = {
@@ -144,7 +173,7 @@ in
             apiKey = "{file:${config.sops.secrets.gemini_api_key.path}}";
           };
         };
-      } // ollamaProvider;
+      } // ollamaProvider // llamaLocalProvider;
     };
 
     commands = {

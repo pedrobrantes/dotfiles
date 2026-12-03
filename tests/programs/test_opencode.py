@@ -18,6 +18,10 @@ def test_opencode_config(home_manager_build):
     assert data.get("$schema") == "https://opencode.ai/config.json"
     assert data.get("autoupdate") is False
     assert "google" in data.get("provider", {})
+    if "llama-local" in data.get("provider", {}):
+        llama = data["provider"]["llama-local"]
+        assert llama["options"]["baseURL"] == "http://127.0.0.1:8080/v1"
+        assert "local-coder" in llama["models"]
     assert data["mcp"]["context7"]["enabled"] is True
     assert data["mcp"]["obsidian"]["enabled"] is True
     if "cocoindex-code" in data["mcp"]:

@@ -8,6 +8,7 @@ For details on how to add new configurations and run tests, please see the [**De
 
 AI coding agent lifecycle hooks (agy) are documented in [docs/AI_AGENT_HOOKS.md](./docs/AI_AGENT_HOOKS.md).
 Local vector code search (`cocoindex-code`) and persistent semantic memory (`qdrant-memory`) are documented in [docs/VECTOR_SEARCH_AND_MEMORY.md](./docs/VECTOR_SEARCH_AND_MEMORY.md).
+Local LLM inference (`llama-server`), MoE tuning, and the 24/7 worktree task runner are documented in [docs/LOCAL_LLM_AGENTIC.md](./docs/LOCAL_LLM_AGENTIC.md).
 
 ## Setup on a New Machine
 

@@ -14,6 +14,24 @@ To minimize LLM token consumption and preserve quota across Antigravity (`agy`),
 
 ## Architecture & Future-Proofing
 
+```mermaid
+flowchart LR
+    CLIENTS["agy + opencode"] --> NIX["programs/mcp.nix (LD_LIBRARY_PATH: libstdc++, zlib)"]
+
+    NIX --> COCO["~/.agents/mcp/cocoindex_mcp.py"]
+    COCO --> GIT_CHK{"Inside Git Repo (not $HOME)?"}
+    GIT_CHK -->|Yes| COCO_SRV["cocoindex-code serve (Tree-sitter AST)"]
+    COCO_SRV --> IDX[".cocoindex_code/ (globally git-ignored)"]
+    GIT_CHK -->|"No ($HOME)"| IDLE["Idle JSON-RPC Fallback (zero indexing)"]
+
+    NIX --> QWRAP["~/.agents/mcp/qdrant_mcp.py"]
+    QWRAP --> TCP_CHK{"127.0.0.1:6333 reachable?"}
+    TCP_CHK -->|Yes| QSVC["qdrant.service (Rust daemon, multi-session safe)"]
+    TCP_CHK -->|No| QEMB["Embedded fallback (~/.local/share/qdrant-mcp-embedded)"]
+    QSVC --> FASTEMB["FastEmbed ONNX (BAAI/bge-small-en-v1.5)"]
+    QEMB --> FASTEMB
+```
+
 Both servers follow the same **Thin Wrapper + Declarative Nix** pattern used by `~/.agents/hooks`:
 
 - **Agent-agnostic wrappers (`~/.agents/mcp/`):**

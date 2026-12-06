@@ -13,6 +13,42 @@ Lifecycle hooks for AI coding agents follow a thin-adapter design:
 ${pkgs.python3}/bin/python3 ~/.agents/hooks/dispatch.py --agent agy --hook <name>
 ```
 
+### Thin Adapter and Core Architecture
+
+```mermaid
+flowchart LR
+    AGY["~/.gemini/config/hooks.json"] --> DISP["~/.agents/hooks/dispatch.py"]
+    CC["Claude Code settings.json"] --> DISP
+    GCLI["Gemini CLI settings.json"] --> DISP
+    DISP --> ADP["adapters/ (agy, claude, gemini)"]
+    ADP --> CORE["core/ (safety, token, budget, engineering, stop)"]
+    CORE --> DATA["~/.local/share/agent-hooks/ (audit JSONL, budget, handoffs)"]
+```
+
+### Agent Turn Lifecycle and Hook Interception
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant Agent as Agent (agy)
+    participant Dispatch as dispatch.py
+    participant Tool as Tool (Shell / FS)
+
+    Agent->>Dispatch: SessionStart (session-context)
+    Dispatch-->>Agent: Compact systemMessage (branch, status, HANDOFF.md)
+    User->>Agent: Prompt
+    Agent->>Dispatch: PreInvocation (budget-guard)
+    Dispatch-->>Agent: Telemetry / anti-loop / /compact warning
+    Agent->>Dispatch: PreToolUse (safety, token, engineering)
+    Dispatch-->>Agent: allow / deny / force_ask / overwrite (compact_cmd.py)
+    Agent->>Tool: Execute tool step
+    Tool-->>Agent: Tool result
+    Agent->>Dispatch: PostToolUse (auto-format, audit-telemetry)
+    Dispatch-->>Agent: Silent format + redacted JSONL log
+    Agent->>Dispatch: Stop (quality-hygiene-gate, handoff-and-notify)
+    Dispatch-->>Agent: allow or continue once (continuationActive) + notify-send
+```
+
 ## Enabled Hooks (agy)
 
 | Hook | Event | Purpose |

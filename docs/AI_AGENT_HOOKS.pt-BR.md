@@ -13,6 +13,42 @@ Os hooks seguem o padrao de adaptador fino:
 ${pkgs.python3}/bin/python3 ~/.agents/hooks/dispatch.py --agent agy --hook <name>
 ```
 
+### Arquitetura Adaptador Fino e Core
+
+```mermaid
+flowchart LR
+    AGY["~/.gemini/config/hooks.json"] --> DISP["~/.agents/hooks/dispatch.py"]
+    CC["Claude Code settings.json"] --> DISP
+    GCLI["Gemini CLI settings.json"] --> DISP
+    DISP --> ADP["adapters/ (agy, claude, gemini)"]
+    ADP --> CORE["core/ (safety, token, budget, engineering, stop)"]
+    CORE --> DATA["~/.local/share/agent-hooks/ (audit JSONL, budget, handoffs)"]
+```
+
+### Ciclo de Turno e Interceptacao dos Hooks
+
+```mermaid
+sequenceDiagram
+    participant User as Usuario
+    participant Agent as Agente (agy)
+    participant Dispatch as dispatch.py
+    participant Tool as Ferramenta (Shell / FS)
+
+    Agent->>Dispatch: SessionStart (session-context)
+    Dispatch-->>Agent: systemMessage compacto (branch, status, HANDOFF.md)
+    User->>Agent: Prompt
+    Agent->>Dispatch: PreInvocation (budget-guard)
+    Dispatch-->>Agent: Telemetria / anti-loop / aviso de /compact
+    Agent->>Dispatch: PreToolUse (safety, token, engineering)
+    Dispatch-->>Agent: allow / deny / force_ask / overwrite (compact_cmd.py)
+    Agent->>Tool: Executa chamada da ferramenta
+    Tool-->>Agent: Resultado da ferramenta
+    Agent->>Dispatch: PostToolUse (auto-format, audit-telemetry)
+    Dispatch-->>Agent: Formatacao silenciosa + log JSONL redigido
+    Agent->>Dispatch: Stop (quality-hygiene-gate, handoff-and-notify)
+    Dispatch-->>Agent: allow ou continue 1x (continuationActive) + notify-send
+```
+
 ## Hooks Ativos (agy)
 
 | Hook | Evento | Funcao |

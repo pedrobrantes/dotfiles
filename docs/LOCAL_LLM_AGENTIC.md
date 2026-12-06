@@ -6,6 +6,46 @@
 
 This setup turns the 8GB VRAM RTX 3060 Ti desktop (`x86_64.wsl.desktop` and `x86_64.linux.desktop`) into a private, OpenAI-compatible inference server (`llama-server`) used by both local 24/7 tasks and remote clients like the 20GB RAM notebook (`x86_64.wsl.notebook`) over Tailscale.
 
+```mermaid
+flowchart LR
+    subgraph NB["Notebook (20GB RAM, WSL2)"]
+        NB_OC["opencode client"] --> TUN["llm-tunnel (SSH -L 8080)"]
+    end
+
+    subgraph DESK["Desktop PC (RTX 3060 Ti 8GB + 16GB RAM)"]
+        TS["llm-expose (tailscale serve)"] --> SRV["llama-server.service (127.0.0.1:8080)"]
+        TMR["agent-task-runner.timer (5m)"] --> RUN["task_runner.py"]
+        RUN --> WT["opencode run (git worktree)"]
+        WT --> SRV
+    end
+
+    subgraph CLOUD_GRP["Cloud"]
+        CLOUD["Google AI Pro / Gemini API"]
+    end
+
+    TUN --> TS
+    NB_OC -. "complex tasks" .-> CLOUD
+    WT -. "optional fallback" .-> CLOUD
+```
+
+```mermaid
+flowchart TB
+    BENCH["llm-bench (auto-tuner)"] --> ENV["~/.config/llama-server/model.env"]
+
+    subgraph VRAM["RTX 3060 Ti (8GB VRAM)"]
+        ATTN["Attention + Shared Layers"]
+        KV["Quantized KV Cache (q8_0, -fa on, 16k ctx)"]
+        GPU_EXP["GPU MoE Experts"]
+    end
+
+    subgraph RAM["System RAM (WSL2 12GB / Arch 16GB)"]
+        CPU_EXP["Offloaded MoE Experts (--n-cpu-moe N)"]
+    end
+
+    ENV --> GPU_EXP
+    ENV --> CPU_EXP
+```
+
 - **Inference Server (`programs/llama-server.nix` + `~/.agents/local-llm/serve.py`):**
   - Binds strictly to `127.0.0.1:8080` (compatible with Tailscale `--tun=userspace-networking`).
   - Uses `-fa on`, `--cache-type-k q8_0 --cache-type-v q8_0`, `--cache-reuse 256`, `--jinja` tool calling, `--parallel 1`, and MoE CPU-expert offloading (`--n-cpu-moe`).
@@ -68,6 +108,21 @@ opencode -m google/gemini-3.8-flash
 ```
 
 ## 24/7 Autonomous Task Queue
+
+```mermaid
+stateDiagram-v2
+    [*] --> Inbox
+    Inbox --> HealthCheck : agent-task-runner.timer (flock)
+    HealthCheck --> Inbox : Local down and no fallback (deferred)
+    HealthCheck --> Running : Local healthy or cloud fallback
+    Running --> VerifyGate : opencode run in git worktree
+    VerifyGate --> Committed : verify_cmd passed
+    VerifyGate --> CleanupFailed : verify_cmd failed
+    Committed --> Done : commit on agent-task/id and remove worktree
+    CleanupFailed --> Failed : remove worktree and keep main clean
+    Done --> [*]
+    Failed --> [*]
+```
 
 Enqueue background tasks with a mandatory verification command:
 

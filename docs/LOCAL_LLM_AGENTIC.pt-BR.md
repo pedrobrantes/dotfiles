@@ -6,6 +6,46 @@
 
 Esta configuracao transforma o PC desktop com RTX 3060 Ti (8GB VRAM) (`x86_64.wsl.desktop` e `x86_64.linux.desktop`) em um servidor privado OpenAI-compatible (`llama-server`) usado tanto por tarefas locais 24/7 quanto pelo notebook de 20GB RAM (`x86_64.wsl.notebook`) via Tailscale.
 
+```mermaid
+flowchart LR
+    subgraph NB["Notebook (20GB RAM, WSL2)"]
+        NB_OC["cliente opencode"] --> TUN["llm-tunnel (SSH -L 8080)"]
+    end
+
+    subgraph DESK["PC Desktop (RTX 3060 Ti 8GB + 16GB RAM)"]
+        TS["llm-expose (tailscale serve)"] --> SRV["llama-server.service (127.0.0.1:8080)"]
+        TMR["agent-task-runner.timer (5m)"] --> RUN["task_runner.py"]
+        RUN --> WT["opencode run (git worktree)"]
+        WT --> SRV
+    end
+
+    subgraph CLOUD_GRP["Nuvem"]
+        CLOUD["Google AI Pro / Gemini API"]
+    end
+
+    TUN --> TS
+    NB_OC -. "tarefas complexas" .-> CLOUD
+    WT -. "fallback opcional" .-> CLOUD
+```
+
+```mermaid
+flowchart TB
+    BENCH["llm-bench (auto-tuner)"] --> ENV["~/.config/llama-server/model.env"]
+
+    subgraph VRAM["RTX 3060 Ti (8GB VRAM)"]
+        ATTN["Atencao + Camadas Compartilhadas"]
+        KV["KV Cache Quantizado (q8_0, -fa on, 16k ctx)"]
+        GPU_EXP["Experts MoE na GPU"]
+    end
+
+    subgraph RAM["RAM do Sistema (WSL2 12GB / Arch 16GB)"]
+        CPU_EXP["Experts MoE na RAM (--n-cpu-moe N)"]
+    end
+
+    ENV --> GPU_EXP
+    ENV --> CPU_EXP
+```
+
 - **Servidor de Inferencia (`programs/llama-server.nix` + `~/.agents/local-llm/serve.py`):**
   - Escuta apenas em `127.0.0.1:8080` (compativel com Tailscale `--tun=userspace-networking`).
   - Usa `-fa on`, KV cache quantizado (`--cache-type-k q8_0 --cache-type-v q8_0`), `--cache-reuse 256`, `--jinja` para tool calling, `--parallel 1` e offload parcial de experts MoE (`--n-cpu-moe`).
@@ -68,6 +108,21 @@ opencode -m google/gemini-3.8-flash
 ```
 
 ## Fila Autonoma de Tarefas 24/7
+
+```mermaid
+stateDiagram-v2
+    [*] --> Inbox
+    Inbox --> HealthCheck : agent-task-runner.timer (flock)
+    HealthCheck --> Inbox : Servidor local offline e sem fallback (adiada)
+    HealthCheck --> Running : Servidor local saudavel ou fallback na nuvem
+    Running --> VerifyGate : opencode run em git worktree
+    VerifyGate --> Committed : verify_cmd passou
+    VerifyGate --> CleanupFailed : verify_cmd falhou
+    Committed --> Done : commit em agent-task/id e remove worktree
+    CleanupFailed --> Failed : remove worktree mantendo main limpa
+    Done --> [*]
+    Failed --> [*]
+```
 
 Enfileire tarefas com comando obrigatorio de verificacao:
 

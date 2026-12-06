@@ -14,6 +14,24 @@ Para minimizar o consumo de tokens/quota no Antigravity (`agy`), `opencode` e fu
 
 ## Arquitetura e Future-Proofing
 
+```mermaid
+flowchart LR
+    CLIENTS["agy + opencode"] --> NIX["programs/mcp.nix (LD_LIBRARY_PATH: libstdc++, zlib)"]
+
+    NIX --> COCO["~/.agents/mcp/cocoindex_mcp.py"]
+    COCO --> GIT_CHK{"Dentro de Repo Git (nao $HOME)?"}
+    GIT_CHK -->|Sim| COCO_SRV["cocoindex-code serve (Tree-sitter AST)"]
+    COCO_SRV --> IDX[".cocoindex_code/ (ignorado globalmente no Git)"]
+    GIT_CHK -->|"Nao ($HOME)"| IDLE["Fallback Ocioso JSON-RPC (sem indexar)"]
+
+    NIX --> QWRAP["~/.agents/mcp/qdrant_mcp.py"]
+    QWRAP --> TCP_CHK{"127.0.0.1:6333 acessivel?"}
+    TCP_CHK -->|Sim| QSVC["qdrant.service (daemon Rust, multi-sessao)"]
+    TCP_CHK -->|Nao| QEMB["Fallback embedded (~/.local/share/qdrant-mcp-embedded)"]
+    QSVC --> FASTEMB["FastEmbed ONNX (BAAI/bge-small-en-v1.5)"]
+    QEMB --> FASTEMB
+```
+
 Os dois servidores seguem o padrao **Thin Wrapper + Nix Declarativo** usado em `~/.agents/hooks`:
 
 - **Wrappers agnosticos de agente (`~/.agents/mcp/`):**

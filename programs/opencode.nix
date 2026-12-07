@@ -83,6 +83,10 @@ let
     { action = "shell"; resource = "git log *"; effect = "allow"; }
     { action = "shell"; resource = "git branch *"; effect = "allow"; }
     { action = "shell"; resource = "git show *"; effect = "allow"; }
+    { action = "shell"; resource = "jj status *"; effect = "allow"; }
+    { action = "shell"; resource = "jj log *"; effect = "allow"; }
+    { action = "shell"; resource = "jj diff *"; effect = "allow"; }
+    { action = "shell"; resource = "jj show *"; effect = "allow"; }
 
     # Shell ALLOW: verificação/testes locais padronizados (devenv scripts & runners)
     { action = "shell"; resource = "check *"; effect = "allow"; }
@@ -97,6 +101,9 @@ let
     { action = "shell"; resource = "npm test *"; effect = "allow"; }
     { action = "shell"; resource = "nix flake check *"; effect = "allow"; }
     { action = "shell"; resource = "devenv test *"; effect = "allow"; }
+    { action = "shell"; resource = "dbt parse *"; effect = "allow"; }
+    { action = "shell"; resource = "dbt compile *"; effect = "allow"; }
+    { action = "shell"; resource = "dbt test *"; effect = "allow"; }
 
     # Shell DENY: comandos destrutivos, elevação de privilégio, segredos e billing
     { action = "shell"; resource = "rm -rf /*"; effect = "deny"; }

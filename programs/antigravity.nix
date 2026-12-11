@@ -120,7 +120,7 @@ in
         "${config.home.homeDirectory}/.config/home-manager"
         config.home.homeDirectory
       ];
-    };
+    } + "\n";
   };
 
   # Antigravity MCP configuration in ~/.gemini/antigravity-cli/mcp_config.json
@@ -128,7 +128,7 @@ in
     force = true;
     text = builtins.toJSON {
       mcpServers = antigravityMcpServers;
-    };
+    } + "\n";
   };
 
   # Also alias to ~/.gemini/config/mcp_config.json for global Antigravity discovery
@@ -140,6 +140,6 @@ in
   # Global Antigravity lifecycle hooks delegating to ~/.agents/hooks/dispatch.py
   home.file.".gemini/config/hooks.json" = {
     force = true;
-    text = builtins.toJSON antigravityHooks;
+    text = builtins.toJSON antigravityHooks + "\n";
   };
 }

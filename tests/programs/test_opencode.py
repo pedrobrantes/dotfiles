@@ -32,10 +32,19 @@ def test_opencode_config(home_manager_build):
     perms = data.get("permissions", [])
     assert {"action": "read", "resource": "*.env", "effect": "deny"} in perms
     assert {"action": "shell", "resource": "check *", "effect": "allow"} in perms
+    assert {"action": "shell", "resource": "gitleaks git *", "effect": "allow"} in perms
+    assert {"action": "shell", "resource": "osv-scanner *", "effect": "allow"} in perms
+    assert {"action": "shell", "resource": "ruff check *", "effect": "allow"} in perms
+    assert {"action": "shell", "resource": "shellcheck *", "effect": "allow"} in perms
+    assert {"action": "shell", "resource": "statix check *", "effect": "allow"} in perms
     assert {"action": "shell", "resource": "git push --force*", "effect": "deny"} in perms
 
     rules_file = home_manager_build / "home-files/.config/opencode/AGENTS.md"
     assert rules_file.is_symlink()
+
+    for name in ("code-reviewer", "security-auditor", "test-triage"):
+        agent_link = home_manager_build / f"home-files/.config/opencode/agents/{name}.md"
+        assert agent_link.is_symlink(), f"Missing OpenCode subagent symlink: {name}"
 
     handoff_cmd = home_manager_build / "home-files/.config/opencode/command/handoff.md"
     resume_cmd = home_manager_build / "home-files/.config/opencode/command/resume.md"

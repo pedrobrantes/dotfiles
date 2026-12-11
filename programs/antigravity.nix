@@ -92,6 +92,14 @@ in
   home.file.".gemini/AGENTS.md".source =
     config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.agents/AGENTS.md";
 
+  # Shared read-only specialist subagents from ~/.agents/agents/
+  home.file.".gemini/config/agents/code-reviewer/agent.md".source =
+    config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.agents/agents/code-reviewer/agent.md";
+  home.file.".gemini/config/agents/security-auditor/agent.md".source =
+    config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.agents/agents/security-auditor/agent.md";
+  home.file.".gemini/config/agents/test-triage/agent.md".source =
+    config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.agents/agents/test-triage/agent.md";
+
   # Antigravity-cli configurations in ~/.gemini/antigravity-cli/
   home.file.".gemini/antigravity-cli/settings.json" = {
     force = true;

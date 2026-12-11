@@ -104,6 +104,15 @@ let
     { action = "shell"; resource = "dbt parse *"; effect = "allow"; }
     { action = "shell"; resource = "dbt compile *"; effect = "allow"; }
     { action = "shell"; resource = "dbt test *"; effect = "allow"; }
+    { action = "shell"; resource = "ruff check *"; effect = "allow"; }
+    { action = "shell"; resource = "shellcheck *"; effect = "allow"; }
+    { action = "shell"; resource = "statix check *"; effect = "allow"; }
+    { action = "shell"; resource = "nix-instantiate --parse *"; effect = "allow"; }
+    { action = "shell"; resource = "gitleaks git *"; effect = "allow"; }
+    { action = "shell"; resource = "gitleaks dir *"; effect = "allow"; }
+    { action = "shell"; resource = "gitleaks protect *"; effect = "allow"; }
+    { action = "shell"; resource = "gitleaks detect *"; effect = "allow"; }
+    { action = "shell"; resource = "osv-scanner *"; effect = "allow"; }
 
     # Shell DENY: comandos destrutivos, elevação de privilégio, segredos e billing
     { action = "shell"; resource = "rm -rf /*"; effect = "deny"; }
@@ -220,6 +229,14 @@ in
   # Global AGENTS.md compartilhado a partir de ~/.agents/AGENTS.md (fonte única com o agy)
   xdg.configFile."opencode/AGENTS.md".source =
     config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.agents/AGENTS.md";
+
+  # Shared read-only specialist subagents from ~/.agents/agents/
+  xdg.configFile."opencode/agents/code-reviewer.md".source =
+    config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.agents/agents/code-reviewer/agent.md";
+  xdg.configFile."opencode/agents/security-auditor.md".source =
+    config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.agents/agents/security-auditor/agent.md";
+  xdg.configFile."opencode/agents/test-triage.md".source =
+    config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.agents/agents/test-triage/agent.md";
 
   programs.bash.shellAliases = {
     oc = "opencode";

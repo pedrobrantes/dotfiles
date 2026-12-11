@@ -24,6 +24,9 @@ def test_antigravity_configs_generated(home_manager_build):
     assert "discourse" in servers
     assert "google-workspace" in servers
     assert "classroom" in servers
+    assert "command" in servers["classroom"]
+    assert "serverUrl" not in servers["classroom"]
+    assert servers["classroom"]["args"][0].endswith(".agents/mcp/classroom_mcp.py")
     assert "google-developer-knowledge" in servers
     assert "notion" in servers
     assert "math" in servers

@@ -17,6 +17,7 @@
 
 
   programs.docker-cli.enable = true;
+  programs.custom-tailscale.enableService = true;
   programs.custom-ollama.enable = true;
   programs.custom-llama-server.enable = true;
 }

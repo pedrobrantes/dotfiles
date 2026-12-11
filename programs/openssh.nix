@@ -2,6 +2,14 @@
 
 let
   devices = {
+    desktop = {
+      magicDns = "brantes-desktop";
+      sshPort = 22;
+    };
+    notebook = {
+      magicDns = "brantes-notebook";
+      sshPort = 22;
+    };
     smartphone = {
       magicDns = "galaxy-s10";
       sshPort = 8022;
@@ -22,8 +30,11 @@ let
 
   deviceBlocks = lib.mapAttrs mkSshBlock devices;
 
+  # Bare MagicDNS names of Termux devices need port 8022; desktop/notebook use 22
+  # through their Host alias blocks above (tailscale nc proxy handles routing).
   magicDnsNames = lib.concatStringsSep " "
-    (lib.mapAttrsToList (_: dev: dev.magicDns) devices);
+    (lib.mapAttrsToList (_: dev: dev.magicDns)
+      (lib.filterAttrs (_: dev: dev.sshPort == 8022) devices));
 in
 {
   home.packages = [ pkgs.openssh ];

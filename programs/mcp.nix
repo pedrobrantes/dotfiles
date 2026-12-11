@@ -105,7 +105,13 @@ in
         url = "https://workspacemcp.googleapis.com/mcp/v1";
       };
       classroom = {
-        url = "https://classroommcp.googleapis.com/mcp/v1";
+        command = "${pkgs.python3}/bin/python3";
+        args = [
+          "${config.home.homeDirectory}/.agents/mcp/classroom_mcp.py"
+        ];
+        env = {
+          CLASSROOM_TIMEZONE = "America/Sao_Paulo";
+        };
       };
       google-developer-knowledge = {
         url = "https://developerknowledge.googleapis.com/mcp";

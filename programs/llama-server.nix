@@ -42,8 +42,11 @@ in
         # Copy to ~/.config/llama-server/model.env or generate automatically with:
         #   llm-bench --model /path/to/model.gguf --write-env
         #
-        # Tuned for RTX 3060 Ti (8GB VRAM) + 16GB RAM (WSL2 / Arch Linux)
-        LLAMA_MODEL_PATH=${config.home.homeDirectory}/models/Qwen3-Coder-30B-A3B-IQ4_XS.gguf
+        # Tuned for RTX 3060 Ti (8GB VRAM) + 16GB RAM (WSL2 / Arch Linux):
+        # dense Qwen3-8B Q4_K_M fully on GPU (~6.5GB VRAM, ~65 tok/s).
+        # The former default Qwen3-Coder-30B-A3B MoE measured 1-3 tok/s with
+        # CPU experts on this host and was retired as the always-on model.
+        LLAMA_MODEL_PATH=${config.home.homeDirectory}/models/Qwen3-8B-Q4_K_M.gguf
         LLAMA_ALIAS=local-coder
         LLAMA_HOST=127.0.0.1
         LLAMA_PORT=${toString cfg.port}
@@ -53,8 +56,11 @@ in
         LLAMA_CACHE_TYPE_K=q8_0
         LLAMA_CACHE_TYPE_V=q8_0
         LLAMA_CACHE_REUSE=256
-        LLAMA_THREADS=6
-        LLAMA_N_CPU_MOE=24
+        LLAMA_THREADS=8
+        LLAMA_EXTRA_ARGS=--alias local-fast
+        # MoE models only (e.g. Qwen3-Coder-30B-A3B-IQ4_XS.gguf):
+        # LLAMA_N_CPU_MOE=32
+        # LLAMA_NO_MMAP=1
         # Optional: set LLAMA_SERVER_BIN=/path/to/cuda/llama-server or install into ~/.local/bin/
       '';
 

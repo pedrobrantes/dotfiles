@@ -16,7 +16,7 @@ def test_llama_server_role_configuration(home_manager_build):
 
         env_example = home_manager_build / "home-files/.config/llama-server/model.env.example"
         assert env_example.exists()
-        assert "LLAMA_N_CPU_MOE" in env_example.read_text()
+        assert "Qwen3-8B-Q4_K_M.gguf" in env_example.read_text()
 
         srv_unit = home_manager_build / "home-files/.config/systemd/user/llama-server.service"
         assert srv_unit.exists()

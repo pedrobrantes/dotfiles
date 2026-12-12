@@ -120,7 +120,7 @@ in
 
     (lib.mkIf (!cfg.enable && !isAndroid) {
       programs.bash.shellAliases = {
-        llm-tunnel = "ssh -N -L ${toString cfg.port}:127.0.0.1:${toString cfg.port} ${config.home.username}@${cfg.remoteHost}";
+        llm-tunnel = "ssh -f -N -L ${toString cfg.port}:127.0.0.1:${toString cfg.port} ${config.home.username}@${cfg.remoteHost}";
         agent-task = "python3 ${config.home.homeDirectory}/.agents/local-llm/task_runner.py";
       };
     })

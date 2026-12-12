@@ -115,6 +115,7 @@ in
         llm-bench = "python3 ${config.home.homeDirectory}/.agents/local-llm/bench.py";
         llm-expose = "tailscale serve --bg --tcp=${toString cfg.port} tcp://127.0.0.1:${toString cfg.port}";
         agent-task = "python3 ${config.home.homeDirectory}/.agents/local-llm/task_runner.py";
+        llm-chain = "python3 ${config.home.homeDirectory}/.agents/local-llm/model_chain.py";
       };
     })
 
@@ -122,6 +123,7 @@ in
       programs.bash.shellAliases = {
         llm-tunnel = "ssh -f -N -L ${toString cfg.port}:127.0.0.1:${toString cfg.port} ${config.home.username}@${cfg.remoteHost}";
         agent-task = "python3 ${config.home.homeDirectory}/.agents/local-llm/task_runner.py";
+        llm-chain = "python3 ${config.home.homeDirectory}/.agents/local-llm/model_chain.py";
       };
     })
   ];

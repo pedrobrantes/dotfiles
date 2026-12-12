@@ -8,6 +8,7 @@ def test_llama_server_role_configuration(home_manager_build):
     if "android" in target:
         assert not (home_manager_build / "home-path/bin/llama-server").exists()
         assert not (home_manager_build / "home-files/.config/systemd/user/llama-server.service").exists()
+        assert not (home_manager_build / "home-files/.config/systemd/user/llama-model-watch.timer").exists()
         return
 
     if "desktop" in target:
@@ -26,10 +27,17 @@ def test_llama_server_role_configuration(home_manager_build):
         task_tmr = home_manager_build / "home-files/.config/systemd/user/agent-task-runner.timer"
         assert task_srv.exists()
         assert task_tmr.exists()
+
+        watch_srv = home_manager_build / "home-files/.config/systemd/user/llama-model-watch.service"
+        watch_tmr = home_manager_build / "home-files/.config/systemd/user/llama-model-watch.timer"
+        assert watch_srv.exists()
+        assert watch_tmr.exists()
+        assert "model_watch.py" in watch_srv.read_text()
         return
 
     # Notebook / non-desktop client
     assert not (home_manager_build / "home-files/.config/systemd/user/llama-server.service").exists()
+    assert (home_manager_build / "home-files/.config/systemd/user/llama-model-watch.timer").exists()
     bashrc = home_manager_build / "home-files/.bashrc"
     assert bashrc.exists()
     assert "llm-tunnel" in bashrc.read_text()

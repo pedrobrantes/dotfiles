@@ -51,10 +51,10 @@ in
         LLAMA_HOST=127.0.0.1
         LLAMA_PORT=${toString cfg.port}
         LLAMA_NGL=99
-        LLAMA_CTX_SIZE=16384
+        LLAMA_CTX_SIZE=32768
         LLAMA_PARALLEL=1
-        LLAMA_CACHE_TYPE_K=q8_0
-        LLAMA_CACHE_TYPE_V=q8_0
+        LLAMA_CACHE_TYPE_K=q4_0
+        LLAMA_CACHE_TYPE_V=q4_0
         LLAMA_CACHE_REUSE=256
         LLAMA_THREADS=8
         LLAMA_EXTRA_ARGS=--alias local-fast
@@ -124,6 +124,39 @@ in
         llm-tunnel = "ssh -f -N -L ${toString cfg.port}:127.0.0.1:${toString cfg.port} ${config.home.username}@${cfg.remoteHost}";
         agent-task = "python3 ${config.home.homeDirectory}/.agents/local-llm/task_runner.py";
         llm-chain = "python3 ${config.home.homeDirectory}/.agents/local-llm/model_chain.py";
+      };
+    })
+
+    # Weekly catalog watch on every non-Android machine: diffs the OpenCode
+    # free catalog + resolved preference chain against the last snapshot in
+    # ~/.local/state/local-llm/model-watch.json and writes a report next to it.
+    (lib.mkIf (!isAndroid) {
+      systemd.user.services.llama-model-watch = {
+        Unit = {
+          Description = "Weekly OpenCode model catalog watch (diff vs last snapshot)";
+          After = [ "default.target" ];
+        };
+        Service = {
+          Type = "oneshot";
+          Environment = [
+            "PATH=${config.home.profileDirectory}/bin:/usr/bin:/bin"
+          ];
+          ExecStart = "${pkgs.python3}/bin/python3 ${config.home.homeDirectory}/.agents/local-llm/model_watch.py --quiet-if-unchanged";
+        };
+      };
+
+      systemd.user.timers.llama-model-watch = {
+        Unit = {
+          Description = "Run weekly OpenCode model catalog watch";
+        };
+        Timer = {
+          OnCalendar = "weekly";
+          RandomizedDelaySec = "1h";
+          Persistent = true;
+        };
+        Install = {
+          WantedBy = [ "timers.target" ];
+        };
       };
     })
   ];

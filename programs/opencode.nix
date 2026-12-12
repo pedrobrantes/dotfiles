@@ -230,6 +230,24 @@ in
   xdg.configFile."opencode/AGENTS.md".source =
     config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.agents/AGENTS.md";
 
+  # Local worker subagent (swarm-style delegation to the on-prem model):
+  # bounded subtasks executed by llama-local, invoked as @local-worker or
+  # `opencode run --agent local-worker`. Pair with per-task verify commands.
+  xdg.configFile."opencode/agents/local-worker.md".text = ''
+    ---
+    description: Local worker for bounded coding subtasks on llama.cpp (fast, private, verify-gated)
+    mode: subagent
+    model: llama-local/local-coder
+    temperature: 0.1
+    ---
+    You are a focused local coding worker running on a small model.
+    Work only inside the scope described in the task. Keep changes minimal.
+    After editing, run the project's verification command mentioned in the
+    task (tests/lint) and fix failures you introduced. Report: files changed,
+    verification command run, and its result. Do not commit, push, or touch
+    branches outside the current checkout unless explicitly instructed.
+  '';
+
   # Shared read-only specialist subagents from ~/.agents/agents/
   xdg.configFile."opencode/agents/code-reviewer.md".source =
     config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.agents/agents/code-reviewer/agent.md";

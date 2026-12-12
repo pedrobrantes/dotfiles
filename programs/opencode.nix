@@ -157,16 +157,18 @@ let
       };
       models = {
         "local-coder" = {
-          name = "Local Coder MoE (16k ctx)";
+          name = "Local Coder Qwen3-8B (32k ctx)";
           limit = {
-            context = 16384;
+            context = 32768;
+            input = 32768;
             output = 4096;
           };
         };
         "local-fast" = {
-          name = "Local Fast 7B-8B (16k ctx)";
+          name = "Local Fast Qwen3-8B (32k ctx)";
           limit = {
-            context = 16384;
+            context = 32768;
+            input = 32768;
             output = 4096;
           };
         };

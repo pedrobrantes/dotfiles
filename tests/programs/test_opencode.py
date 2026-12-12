@@ -22,6 +22,13 @@ def test_opencode_config(home_manager_build):
         llama = data["provider"]["llama-local"]
         assert llama["options"]["baseURL"] == "http://127.0.0.1:8080/v1"
         assert "local-coder" in llama["models"]
+        # Limits must match LLAMA_CTX_SIZE=32768 in the llama-server model.env:
+        # OpenCode derives the auto-compaction window from limit.input capped
+        # at limit.context, so a stale 16k declaration compacts too early.
+        for local_model in ("local-coder", "local-fast"):
+            limit = llama["models"][local_model]["limit"]
+            assert limit["context"] == 32768, local_model
+            assert limit["input"] == 32768, local_model
     assert data["mcp"]["context7"]["enabled"] is True
     assert data["mcp"]["obsidian"]["enabled"] is True
     if "cocoindex-code" in data["mcp"]:

@@ -18,12 +18,12 @@ Local llama.cpp inference + 24/7 worktree task runner on `x86_64.wsl.desktop` (R
 
 ## Current State
 - `llama-server.service`: **active**, Qwen3-8B on `127.0.0.1:8080`, `/health` 200, aliases `local-coder`/`local-fast`. `agent-task-runner.timer`: active. Queue: 3 failed historical test tasks (pre-fix isolation bugs), 1 done.
-- Models (on D: via symlink): `Qwen3-8B-Q4_K_M.gguf` (active, SHA-verified), `Qwen3-Coder-30B-A3B-IQ4_XS.gguf` (retired).
+- Models (on D: via symlink): `Qwen3-8B-Q4_K_M.gguf` (active, SHA-verified). The retired 30B GGUF was deleted 2026-12-12 (backup env `model.env.30b.bak` retained; re-downloadable from HF if ever needed).
 - Ollama also has `qwen3:8b` pulled (duplicate; `ollama/qwen3:8b` provider path works as alternative).
 - Machine suspends between interactions (WSL clock jumps hours): long foreground loads/benches freeze; prefer background/detached runs and short health checks.
 
 ## Next Steps
-1. Commit+push follow-up fixes from this session: agents (`serve.py` load-mode, `bench.py` `-lm none`, `task_runner.py` clone/standalone/PWD), HM (`llama-server.nix` 8B example, test assert, this handoff).
-2. Notebook: test `llm-tunnel` + `curl 127.0.0.1:8080/health` and `opencode -m llama-local/local-coder` against the now-running server.
-3. Optional: update `docs/LOCAL_LLM_AGENTIC.md` (+pt-BR) from the 30B design to the shipped 8B reality; delete retired 30B GGUF from `/mnt/d/models` if no manual use is planned.
-4. Keep an eye on C: free space (vhdx regrows with caches/store); re-compact periodically or move distro to D:.
+1. Done since writing: follow-up fixes committed+pushed (agents `fa4cb9d`/`666c81a`, HM `6a7b4e7`/`d8948df`); notebook `llm-tunnel` verified end-to-end by user (`curl /health` ok, `opencode run -m llama-local/local-coder|local-fast` created files); `docs/LOCAL_LLM_AGENTIC.md` (+pt-BR) rewritten to the shipped 8B reality; retired 30B GGUF deleted.
+2. User-only (cannot be done from the desktop session — notebook has no sshd): on the notebook, `git pull` + `./switch.sh` to pick up the `ssh -f -N` tunnel alias (`d8948df`), and comment the active `GSSAPIAuthentication` line in `/etc/ssh/ssh_config` to silence the parse warning.
+3. User-only (Windows): Docker Desktop `docker_data.vhdx` (51GB, stale since Feb 2026, daemon currently stopped) — prune via Docker Desktop if unused.
+4. Keep an eye on C: free space (was 52GB after compaction, 40GB shortly after); vhdx regrows with caches/store — re-run gc + compact periodically or move distro to D:. Windows power scheme already has standby/hibernate timeout 0 on AC/DC (verified via powercfg), nothing to change there.
